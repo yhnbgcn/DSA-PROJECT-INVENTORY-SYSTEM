@@ -19,20 +19,81 @@ from src.paths import (
     thumbnails_dir,
 )
 
-# (id, name, category, qty, manufacturer, model, serial, condition, location, acquired)
+# (id, name, category, qty, manufacturer, model,
+#  serial, condition, location, acquired)
 DEMO_ITEMS = [
-    ("E001", "Soldering Iron", "Electronics", 3, "Hakko", "FX-888D",
-     "HK-1001", "Good", "Lab A - Shelf 1", "2024-08-12"),
-    ("E002", "Digital Multimeter", "Electronics", 2, "Fluke", "117",
-     "FL-2002", "Good", "Lab A - Shelf 2", "2024-08-12"),
-    ("E003", "Oscilloscope", "Electronics", 2, "Rigol", "DS1054Z",
-     "RG-3003", "Good", "Lab B - Cabinet 1", "2023-11-03"),
-    ("M001", "Vernier Caliper", "Mechanical", 5, "Mitutoyo", "500-196-30",
-     "MT-4001", "Good", "Workshop - Drawer 3", "2022-06-20"),
-    ("M002", "Torque Wrench", "Mechanical", 2, "Tekton", "24335",
-     "TK-5002", "Damaged", "Workshop - Rack 1", "2021-02-09"),
-    ("C001", "Concrete Test Hammer", "Civil", 1, "Proceq", "Original Schmidt",
-     "PQ-6001", "Good", "Civil Lab - Locker 2", "2023-01-15"),
+    (
+        "E001",
+        "Soldering Iron",
+        "Electronics",
+        3,
+        "Hakko",
+        "FX-888D",
+        "HK-1001",
+        "Good",
+        "Lab A - Shelf 1",
+        "2024-08-12",
+    ),
+    (
+        "E002",
+        "Digital Multimeter",
+        "Electronics",
+        2,
+        "Fluke",
+        "117",
+        "FL-2002",
+        "Good",
+        "Lab A - Shelf 2",
+        "2024-08-12",
+    ),
+    (
+        "E003",
+        "Oscilloscope",
+        "Electronics",
+        2,
+        "Rigol",
+        "DS1054Z",
+        "RG-3003",
+        "Good",
+        "Lab B - Cabinet 1",
+        "2023-11-03",
+    ),
+    (
+        "M001",
+        "Vernier Caliper",
+        "Mechanical",
+        5,
+        "Mitutoyo",
+        "500-196-30",
+        "MT-4001",
+        "Good",
+        "Workshop - Drawer 3",
+        "2022-06-20",
+    ),
+    (
+        "M002",
+        "Torque Wrench",
+        "Mechanical",
+        2,
+        "Tekton",
+        "24335",
+        "TK-5002",
+        "Damaged",
+        "Workshop - Rack 1",
+        "2021-02-09",
+    ),
+    (
+        "C001",
+        "Concrete Test Hammer",
+        "Civil",
+        1,
+        "Proceq",
+        "Original Schmidt",
+        "PQ-6001",
+        "Good",
+        "Civil Lab - Locker 2",
+        "2023-01-15",
+    ),
 ]
 
 
@@ -52,8 +113,9 @@ def _item(row: sqlite3.Row) -> Item:
         row["quantity"],
         row["available"],
         row["image_filename"],
-        thumbnail_filename=row["thumbnail_filename"]
-        if "thumbnail_filename" in cols else None,
+        thumbnail_filename=(
+            row["thumbnail_filename"] if "thumbnail_filename" in cols else None
+        ),
         manufacturer=get("manufacturer"),
         model=get("model"),
         serial_number=get("serial_number"),
@@ -98,7 +160,9 @@ def _user(row: sqlite3.Row) -> User:
         birthdate=row["birthdate"] if "birthdate" in cols else "",
         city=row["city"] if "city" in cols else "",
         contact=row["contact"] if "contact" in cols else "",
-        photo_filename=row["photo_filename"] if "photo_filename" in cols else "",
+        photo_filename=(
+            row["photo_filename"] if "photo_filename" in cols else ""
+        ),
     )
 
 
@@ -141,10 +205,7 @@ class Database:
         file_handler = logging.FileHandler(log_file, encoding="utf-8")
         file_handler.setFormatter(
             logging.Formatter(
-                "%(asctime)s | "
-                "%(levelname)s | "
-                "%(name)s | "
-                "%(message)s"
+                "%(asctime)s | " "%(levelname)s | " "%(name)s | " "%(message)s"
             )
         )
         self.logger.addHandler(file_handler)
@@ -191,21 +252,36 @@ class Database:
         conn = self._conn_or_raise()
         text = "TEXT NOT NULL DEFAULT ''"
         wanted = {
-            "users": [("full_name", text), ("id_number", text),
-                      ("created_at", text), ("email", text),
-                      ("birthdate", text), ("city", text), ("contact", text),
-                      ("photo_filename", text)],
-            "items": [("thumbnail_filename", "TEXT"), ("manufacturer", text),
-                      ("model", text), ("serial_number", text),
-                      ("condition", "TEXT NOT NULL DEFAULT 'Good'"),
-                      ("storage_location", text), ("date_acquired", text)],
+            "users": [
+                ("full_name", text),
+                ("id_number", text),
+                ("created_at", text),
+                ("email", text),
+                ("birthdate", text),
+                ("city", text),
+                ("contact", text),
+                ("photo_filename", text),
+            ],
+            "items": [
+                ("thumbnail_filename", "TEXT"),
+                ("manufacturer", text),
+                ("model", text),
+                ("serial_number", text),
+                ("condition", "TEXT NOT NULL DEFAULT 'Good'"),
+                ("storage_location", text),
+                ("date_acquired", text),
+            ],
             "loans": [("role", text), ("purpose", text)],
         }
         for table, columns in wanted.items():
-            have = [r["name"] for r in conn.execute(f"PRAGMA table_info({table})")]
+            have = [
+                r["name"] for r in conn.execute(f"PRAGMA table_info({table})")
+            ]
             for column, ddl in columns:
                 if column not in have:
-                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+                    conn.execute(
+                        f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"
+                    )
 
     @staticmethod
     def ensure_folders() -> None:
@@ -254,8 +330,9 @@ class Database:
     def get_meta(self, key: str) -> Optional[str]:
         """Read a metadata value by key. Time Complexity: O(1) average."""
         conn = self._conn_or_raise()
-        row = conn.execute("SELECT value FROM meta WHERE key = ?",
-                           (key,)).fetchone()
+        row = conn.execute(
+            "SELECT value FROM meta WHERE key = ?", (key,)
+        ).fetchone()
         return row["value"] if row else None
 
     def set_meta(self, key: str, value: str) -> None:
@@ -263,8 +340,10 @@ class Database:
         Time Complexity: O(1) average.
         """
         conn = self._conn_or_raise()
-        conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
-                     (key, value))
+        conn.execute(
+            "INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
+            (key, value),
+        )
 
     def seed_sample_items(self) -> None:
         """First run only: add the sample items
@@ -275,21 +354,44 @@ class Database:
             return
         if not self.all_items():
             with self.tx():
-                for (item_id, name, category, qty, maker, model, serial,
-                     cond, where, acquired) in DEMO_ITEMS:
-                    self.insert_item(Item(
-                        item_id, name, category, qty, qty, None,
-                        manufacturer=maker, model=model, serial_number=serial,
-                        condition=cond, storage_location=where,
-                        date_acquired=acquired))
+                for (
+                    item_id,
+                    name,
+                    category,
+                    qty,
+                    maker,
+                    model,
+                    serial,
+                    cond,
+                    where,
+                    acquired,
+                ) in DEMO_ITEMS:
+                    self.insert_item(
+                        Item(
+                            item_id,
+                            name,
+                            category,
+                            qty,
+                            qty,
+                            None,
+                            manufacturer=maker,
+                            model=model,
+                            serial_number=serial,
+                            condition=cond,
+                            storage_location=where,
+                            date_acquired=acquired,
+                        )
+                    )
         self.set_meta("seeded", "1")
 
     # items
     def all_items(self) -> List[Item]:
         """Return all items ordered by item_id. Time Complexity: O(N log N)."""
         conn = self._conn_or_raise()
-        return [_item(r) for r in conn.execute(
-            "SELECT * FROM items ORDER BY item_id")]
+        return [
+            _item(r)
+            for r in conn.execute("SELECT * FROM items ORDER BY item_id")
+        ]
 
     def insert_item(self, item: Item) -> None:
         """Insert a new item into items. Time Complexity: O(1) average."""
@@ -299,10 +401,21 @@ class Database:
             "image_filename, thumbnail_filename, manufacturer, model, "
             "serial_number, condition, storage_location, date_acquired) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (item.item_id, item.name, item.category, item.quantity,
-             item.available, item.image_filename, item.thumbnail_filename,
-             item.manufacturer, item.model, item.serial_number,
-             item.condition, item.storage_location, item.date_acquired),
+            (
+                item.item_id,
+                item.name,
+                item.category,
+                item.quantity,
+                item.available,
+                item.image_filename,
+                item.thumbnail_filename,
+                item.manufacturer,
+                item.model,
+                item.serial_number,
+                item.condition,
+                item.storage_location,
+                item.date_acquired,
+            ),
         )
 
     def update_item(self, item: Item) -> None:
@@ -315,14 +428,26 @@ class Database:
             "available = ?, image_filename = ?, thumbnail_filename = ?, "
             "manufacturer = ?, model = ?, serial_number = ?, condition = ?, "
             "storage_location = ?, date_acquired = ? WHERE item_id = ?",
-            (item.name, item.category, item.quantity, item.available,
-             item.image_filename, item.thumbnail_filename, item.manufacturer,
-             item.model, item.serial_number, item.condition,
-             item.storage_location, item.date_acquired, item.item_id),
+            (
+                item.name,
+                item.category,
+                item.quantity,
+                item.available,
+                item.image_filename,
+                item.thumbnail_filename,
+                item.manufacturer,
+                item.model,
+                item.serial_number,
+                item.condition,
+                item.storage_location,
+                item.date_acquired,
+                item.item_id,
+            ),
         )
 
-    def set_item_counts(self, item_id: str, quantity: int, available: int
-                        ) -> None:
+    def set_item_counts(
+        self, item_id: str, quantity: int, available: int
+    ) -> None:
         """Update total quantity and available count for an item.
         Time Complexity: O(1) average.
         """
@@ -354,13 +479,20 @@ class Database:
     def get_user(self, username: str) -> Optional[User]:
         """Fetch a user by username. Time Complexity: O(1) average."""
         conn = self._conn_or_raise()
-        row = conn.execute("SELECT * FROM users WHERE username = ?",
-                           (username,)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM users WHERE username = ?", (username,)
+        ).fetchone()
         return _user(row) if row else None
 
-    def insert_user(self, username: str, role: str, password_hash: str,
-                    salt: str, full_name: str = "",
-                    id_number: str = "") -> int:
+    def insert_user(
+        self,
+        username: str,
+        role: str,
+        password_hash: str,
+        salt: str,
+        full_name: str = "",
+        id_number: str = "",
+    ) -> int:
         """Insert a new user and return user_id.
         Time Complexity: O(1) average.
         """
@@ -368,32 +500,50 @@ class Database:
         cur = conn.execute(
             "INSERT INTO users (username, role, password_hash, salt, "
             "full_name, id_number, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (username, role, password_hash, salt, full_name, id_number,
-             date.today().isoformat()),
+            (
+                username,
+                role,
+                password_hash,
+                salt,
+                full_name,
+                id_number,
+                date.today().isoformat(),
+            ),
         )
         if cur.lastrowid is None:
             raise RuntimeError("Failed to obtain inserted user ID.")
         return int(cur.lastrowid)
 
-    def update_profile(self, username: str, full_name: str, email: str,
-                       birthdate: str, city: str, contact: str) -> None:
+    def update_profile(
+        self,
+        username: str,
+        full_name: str,
+        email: str,
+        birthdate: str,
+        city: str,
+        contact: str,
+    ) -> None:
         """Save editable profile fields. Time Complexity: O(1) average."""
         conn = self._conn_or_raise()
         conn.execute(
             "UPDATE users SET full_name = ?, email = ?, birthdate = ?, "
             "city = ?, contact = ? WHERE username = ?",
-            (full_name, email, birthdate, city, contact, username))
+            (full_name, email, birthdate, city, contact, username),
+        )
 
     def set_user_photo(self, username: str, filename: str) -> None:
         """Store the profile photo filename ('' = none).
         Time Complexity: O(1) average.
         """
         conn = self._conn_or_raise()
-        conn.execute("UPDATE users SET photo_filename = ? WHERE username = ?",
-                     (filename, username))
+        conn.execute(
+            "UPDATE users SET photo_filename = ? WHERE username = ?",
+            (filename, username),
+        )
 
-    def update_password(self, username: str, password_hash: str,
-                        salt: str) -> None:
+    def update_password(
+        self, username: str, password_hash: str, salt: str
+    ) -> None:
         """Update password hash and salt for a user.
         Time Complexity: O(1) average.
         """
@@ -409,8 +559,9 @@ class Database:
         Time Complexity: O(L log L).
         """
         conn = self._conn_or_raise()
-        rows = conn.execute("SELECT * FROM loans WHERE returned_on "
-                            "IS NULL ORDER BY loan_id")
+        rows = conn.execute(
+            "SELECT * FROM loans WHERE returned_on " "IS NULL ORDER BY loan_id"
+        )
         return [_loan(r) for r in rows]
 
     def insert_loan(self, borrow: Borrow) -> int:
@@ -421,15 +572,22 @@ class Database:
         cur = conn.execute(
             "INSERT INTO loans (item_id, borrower, borrowed_on, due_on, "
             "role, purpose) VALUES (?, ?, ?, ?, ?, ?)",
-            (borrow.item_id, borrow.borrower, borrow.borrowed_on,
-             borrow.due_on, borrow.role, borrow.purpose),
+            (
+                borrow.item_id,
+                borrow.borrower,
+                borrow.borrowed_on,
+                borrow.due_on,
+                borrow.role,
+                borrow.purpose,
+            ),
         )
         if cur.lastrowid is None:
             raise RuntimeError("Failed to obtain inserted borrow ID.")
         return int(cur.lastrowid)
 
-    def mark_returned(self, loan_id: int, returned_on: str,
-                      condition: str) -> None:
+    def mark_returned(
+        self, loan_id: int, returned_on: str, condition: str
+    ) -> None:
         """Mark a borrow as returned with return date and condition.
         Time Complexity: O(1) average.
         """
@@ -489,9 +647,14 @@ class Database:
         """
         with self.tx():
             conn = self._conn_or_raise()
-            earlier = {r["borrower"]: r["queued_at"] for r in conn.execute(
-                "SELECT borrower, queued_at FROM waitlist WHERE item_id = ?",
-                (item_id,))}                  # keep each person's original date
+            earlier = {
+                r["borrower"]: r["queued_at"]
+                for r in conn.execute(
+                    "SELECT borrower, queued_at "
+                    "FROM waitlist WHERE item_id = ?",
+                    (item_id,),
+                )
+            }  # keep each person's original date
             conn.execute("DELETE FROM waitlist WHERE item_id = ?", (item_id,))
             now = date.today().isoformat()
             for name in names:
@@ -507,11 +670,19 @@ class Database:
         """
         conn = self._conn_or_raise()
         rows = conn.execute(
-            "SELECT item_id, borrower, queued_at FROM waitlist ORDER BY entry_id")
+            "SELECT item_id, borrower, queued_at "
+            "FROM waitlist ORDER BY entry_id"
+        )
         return [(r["item_id"], r["borrower"], r["queued_at"]) for r in rows]
 
-    def insert_rejected(self, item_id: str, borrower: str, queued_at: str,
-                        rejected_at: str, rejected_by: str) -> None:
+    def insert_rejected(
+        self,
+        item_id: str,
+        borrower: str,
+        queued_at: str,
+        rejected_at: str,
+        rejected_by: str,
+    ) -> None:
         """Remember a waitlist request an admin rejected.
         Time Complexity: O(1) average.
         """
@@ -519,7 +690,8 @@ class Database:
         conn.execute(
             "INSERT INTO rejected_requests (item_id, borrower, queued_at, "
             "rejected_at, rejected_by) VALUES (?, ?, ?, ?, ?)",
-            (item_id, borrower, queued_at, rejected_at, rejected_by))
+            (item_id, borrower, queued_at, rejected_at, rejected_by),
+        )
 
     def rejected_requests(self) -> List[Tuple[str, str, str, str]]:
         """(item_id, borrower, queued_at, rejected_at), oldest first.
@@ -528,9 +700,12 @@ class Database:
         conn = self._conn_or_raise()
         rows = conn.execute(
             "SELECT item_id, borrower, queued_at, rejected_at "
-            "FROM rejected_requests ORDER BY request_id")
-        return [(r["item_id"], r["borrower"], r["queued_at"], r["rejected_at"])
-                for r in rows]
+            "FROM rejected_requests ORDER BY request_id"
+        )
+        return [
+            (r["item_id"], r["borrower"], r["queued_at"], r["rejected_at"])
+            for r in rows
+        ]
 
     # audit logs
     def write_audit_log(
