@@ -1,5 +1,5 @@
 """
-D6 - Min-Heap (array-backed binary heap).
+D6 - Min-Heap
 
 Overdue dashboard (earliest due date first).
 Entries are (k, v) pairs ordered by key only.
@@ -17,6 +17,7 @@ COMPLEXITY TABLE
 
 Space: O(n)
 """
+
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -33,18 +34,23 @@ class MinHeap(Generic[Key, Value]):
     """Binary min-heap of (k, v) pairs."""
 
     def __init__(self) -> None:
-        """Create an empty heap. Time: O(1)."""
+        """Create an empty heap.
+        Time: O(1).
+        """
         self._data: list[tuple[Key, Value]] = []
 
     def insert(self, key: Key, value: Value = None) -> None:
-        """Add an entry. Time: O(log n)."""
+        """Add an entry.
+        Time: O(log n).
+        """
         self._data.append((key, value))
         self._sift_up(len(self._data) - 1)
 
     def extract_min(self) -> tuple[Key, Value]:
         """Remove and return the entry with the smallest key.
 
-        IndexError if empty. Time: O(log n).
+        IndexError if empty.
+        Time: O(log n).
         """
         if not self._data:
             raise IndexError("Extract minimum from an empty heap")
@@ -57,7 +63,6 @@ class MinHeap(Generic[Key, Value]):
 
     def peek_min(self) -> tuple[Key, Value]:
         """Smallest entry without removing it. IndexError if empty.
-
         Time: O(1).
         """
         if not self._data:
@@ -67,7 +72,8 @@ class MinHeap(Generic[Key, Value]):
     def heapify(self, pairs: Iterable[tuple[Key, Value]]) -> None:
         """Replace the contents with pairs (bottom-up build).
 
-        TypeError if an item is not a (k, v) pair. Time: O(n).
+        TypeError if an item is not a (k, v) pair.
+        Time: O(n).
         """
         entries: list[tuple[Key, Value]] = []
         for pair in pairs:
@@ -79,10 +85,15 @@ class MinHeap(Generic[Key, Value]):
             self._sift_down(i)
 
     def is_empty(self) -> bool:
-        """True if there are no entries. Time: O(1)."""
+        """True if there are no entries.
+        Time: O(1).
+        """
         return not self._data
 
     def _sift_up(self, i: int) -> None:
+        """Move entry i up until its parent is no larger.
+        Time: O(log n).
+        """
         data = self._data
         while i > 0:
             parent = (i - 1) // 2
@@ -93,6 +104,9 @@ class MinHeap(Generic[Key, Value]):
                 break
 
     def _sift_down(self, i: int) -> None:
+        """Move entry i down until both children are no smaller.
+        Time: O(log n).
+        """
         data = self._data
         n = len(data)
         while True:
@@ -109,5 +123,7 @@ class MinHeap(Generic[Key, Value]):
             i = smallest
 
     def __len__(self) -> int:
-        """Number of entries. Time: O(1)."""
+        """Number of entries.
+        Time: O(1).
+        """
         return len(self._data)
