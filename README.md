@@ -57,7 +57,7 @@ Run all commands from the project root (The folder that contains `src`).
    
    Result: `dist_installer\stox_Setup_1.0.0.exe`.
 
-## 4. Demo accounts (created on first run)
+## 4. Demo accounts
 
 | Username  |   Password    |         Role          |
 |-----------|---------------|-----------------------|
