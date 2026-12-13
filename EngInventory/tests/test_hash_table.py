@@ -85,9 +85,9 @@ def test_integer_and_string_keys_do_not_clash():
 def test_negative_and_large_ints():
     t = HashTable()
     t.insert(-5, "neg")
-    t.insert(10 ** 20, "big")
+    t.insert(10**20, "big")
     assert t.get(-5) == "neg"
-    assert t.get(10 ** 20) == "big"
+    assert t.get(10**20) == "big"
 
 
 def test_items_and_keys_iteration():
