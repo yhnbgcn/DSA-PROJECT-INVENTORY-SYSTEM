@@ -1,5 +1,5 @@
 """
-D8 - Merge Sort (divide-and-conquer stable sort).
+D8 - Merge Sort
 
 Sorting report exports by chosen key.
 Preserves relative order of equal elements (stable).
@@ -21,11 +21,12 @@ from __future__ import annotations
 from typing import Any, Callable, Iterable, List, Optional
 
 
-def merge_sort(items: Iterable[Any],
-               key: Optional[Callable[[Any], Any]] = None,
-               reverse: bool = False) -> List[Any]:
+def merge_sort(
+    items: Iterable[Any],
+    key: Optional[Callable[[Any], Any]] = None,
+    reverse: bool = False,
+) -> List[Any]:
     """Split in half, sort each half, then merge the two sorted halves.
-
     Time: O(n log n).
     """
     items = list(items)
@@ -37,11 +38,13 @@ def merge_sort(items: Iterable[Any],
     return merge(left, right, key, reverse)
 
 
-def merge(left: List[Any], right: List[Any],
-          key: Optional[Callable[[Any], Any]] = None,
-          reverse: bool = False) -> List[Any]:
+def merge(
+    left: List[Any],
+    right: List[Any],
+    key: Optional[Callable[[Any], Any]] = None,
+    reverse: bool = False,
+) -> List[Any]:
     """Merge two sorted lists into one.
-
     Time: O(len(left) + len(right)).
     """
     result = []
