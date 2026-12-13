@@ -1,5 +1,5 @@
 """
-D4 - Queue (singly linked FIFO structure).
+D4 - Queue
 
 FIFO waitlist per item when availability is zero.
 All primary operations run in O(1) via head and tail pointers.
@@ -18,6 +18,7 @@ COMPLEXITY TABLE
 
 Space: O(n)
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -31,18 +32,21 @@ class Node:
 
 class Queue:
     def __init__(self) -> None:
-        """Create an empty queue. Time: O(1)."""
+        """Create an empty queue.
+        Time: O(1).
+        """
         self.head: Node | None = None
         self.tail: Node | None = None
         self.count = 0
 
     def is_empty(self) -> bool:
-        """Return True if the queue has no elements. Time: O(1)."""
+        """Return True if the queue has no elements.
+        Time: O(1).
+        """
         return self.count == 0
 
     def enqueue(self, item: Any) -> None:
         """Append an item to the rear of the queue for FIFO ordering.
-
         Time: O(1).
         """
         node = Node(item)
@@ -55,7 +59,9 @@ class Queue:
         self.count += 1
 
     def dequeue(self) -> Any:
-        """Remove and return the item at the front of the queue. Time: O(1)."""
+        """Remove and return the item at the front of the queue.
+        Time: O(1).
+        """
         if self.is_empty():
             raise IndexError("Dequeue from empty queue")
         head = self.head
@@ -68,7 +74,9 @@ class Queue:
         return val
 
     def front(self) -> Any:
-        """Return the front item without removing it. Time: O(1)."""
+        """Return the front item without removing it.
+        Time: O(1).
+        """
         if self.is_empty():
             raise IndexError("In front of empty queue")
         head = self.head
@@ -76,11 +84,15 @@ class Queue:
         return head.data
 
     def size(self) -> int:
-        """Return the number of items currently in the queue. Time: O(1)."""
+        """Return the number of items currently in the queue.
+        Time: O(1).
+        """
         return self.count
 
     def to_list(self) -> list[Any]:
-        """Return items from front to rear as a list. Time: O(n)."""
+        """Return items from front to rear as a list.
+        Time: O(n).
+        """
         result = []
         curr = self.head
         while curr:
@@ -89,7 +101,9 @@ class Queue:
         return result
 
     def __len__(self) -> int:
-        """Number of items. Time: O(1)."""
+        """Number of items.
+        Time: O(1).
+        """
         return self.count
 
     def __repr__(self) -> str:
