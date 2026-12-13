@@ -31,13 +31,23 @@ def test_key_function_and_strings():
 def test_stability_ascending():
     rows = [("b", 1), ("a", 1), ("c", 0), ("d", 1), ("e", 0)]
     assert merge_sort(rows, key=lambda r: r[1]) == [
-        ("c", 0), ("e", 0), ("b", 1), ("a", 1), ("d", 1)]
+        ("c", 0),
+        ("e", 0),
+        ("b", 1),
+        ("a", 1),
+        ("d", 1),
+    ]
 
 
 def test_reverse_and_stability_descending():
     rows = [("b", 1), ("a", 1), ("c", 0), ("d", 1), ("e", 0)]
     assert merge_sort(rows, key=lambda r: r[1], reverse=True) == [
-        ("b", 1), ("a", 1), ("d", 1), ("c", 0), ("e", 0)]
+        ("b", 1),
+        ("a", 1),
+        ("d", 1),
+        ("c", 0),
+        ("e", 0),
+    ]
     assert merge_sort([1, 3, 2], reverse=True) == [3, 2, 1]
 
 
