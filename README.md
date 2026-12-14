@@ -17,7 +17,7 @@ Built with Python 3.11, PySide6, SQLite and Pillow.
 
 Requirements: Windows 10 or 11 (64-bit).
 
-1. Double-click `stox_Setup_1.0.0.exe`.
+1. Double-click `EngInventory_Setup_1.0.0.exe`.
 2. If Windows shows **"Windows protected your PC"**, click **More info**, then
    **Run anyway**. This happens because the installer is not code-signed.
 3. Accept the defaults (installs to `C:\Program Files\stox`). Tick **Create a desktop icon** if
